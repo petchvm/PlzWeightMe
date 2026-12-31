@@ -1,0 +1,15 @@
+# Builds
+build/
+.gradle/
+.kotlin/
+*.apk
+
+# This PC only
+local.properties
+.idea/
+*.iml
+
+# Private: weights and signing keys
+ws_*.csv
+*.jks
+*.keystore

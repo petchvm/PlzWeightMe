@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The button is 48dp tall to be easy to hit. The visible part is smaller. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetTop="8dp" android:insetBottom="8dp">
+    <ripple android:color="@color/ripple">
+        <item>
+            <selector>
+                <item android:state_activated="true">
+                    <shape>
+                        <solid android:color="@color/page" />
+                        <corners android:radius="16dp" />
+                    </shape>
+                </item>
+                <item>
+                    <shape>
+                        <solid android:color="@color/card" />
+                        <corners android:radius="16dp" />
+                    </shape>
+                </item>
+            </selector>
+        </item>
+    </ripple>
+</inset>

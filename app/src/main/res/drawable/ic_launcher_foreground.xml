@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A bathroom scale that begs to be stepped on. Its needle leans towards losing weight. -->
+<!-- The face is cut out instead of painted, so it also works in one color for themed icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-9">
+        <!-- The frame -->
+        <path
+            android:fillColor="#ebdbb2"
+            android:fillType="evenOdd"
+            android:pathData="M42.2,28.2H65.8A14,14 0 0 1 79.8,42.2V65.8A14,14 0 0 1 65.8,79.8H42.2A14,14 0 0 1 28.2,65.8V42.2A14,14 0 0 1 42.2,28.2ZM42.2,31.9H65.8A10.3,10.3 0 0 1 76.1,42.2V65.8A10.3,10.3 0 0 1 65.8,76.1H42.2A10.3,10.3 0 0 1 31.9,65.8V42.2A10.3,10.3 0 0 1 42.2,31.9Z" />
+        <!-- The plate, with the dial, brows, eyes and mouth cut out -->
+        <path
+            android:fillColor="#fabd2f"
+            android:fillType="evenOdd"
+            android:pathData="M42.2,34.2H65.8A8,8 0 0 1 73.8,42.2V65.8A8,8 0 0 1 65.8,73.8H42.2A8,8 0 0 1 34.2,65.8V42.2A8,8 0 0 1 42.2,34.2ZM45.4,43.9A8.6,8.6 0 0 1 62.6,43.9A1.3,1.3 0 0 1 61.3,45.2H46.7A1.3,1.3 0 0 1 45.4,43.9ZM39.3,58.4A5.4,6.2 0 1 0 50.1,58.4A5.4,6.2 0 1 0 39.3,58.4ZM57.9,58.4A5.4,6.2 0 1 0 68.7,58.4A5.4,6.2 0 1 0 57.9,58.4ZM48.9,66A3.05,3.05 0 0 0 54,68.26A3.05,3.05 0 0 0 59.1,66A1,1 0 0 0 57.1,66A1.05,1.05 0 0 1 55,66A1,1 0 0 0 53,66A1.05,1.05 0 0 1 50.9,66A1,1 0 0 0 48.9,66ZM40.57,50.98A1,1 0 0 1 39.63,49.22L43.23,47.32A1,1 0 0 1 44.17,49.08ZM63.83,49.08A1,1 0 0 1 64.77,47.32L68.37,49.22A1,1 0 0 1 67.43,50.98Z" />
+        <!-- The shine in the eyes -->
+        <path
+            android:fillColor="#ebdbb2"
+            android:pathData="M44.35,56A2.15,2.15 0 1 0 48.65,56A2.15,2.15 0 1 0 44.35,56ZM62.95,56A2.15,2.15 0 1 0 67.25,56A2.15,2.15 0 1 0 62.95,56ZM41.7,61.1A1.1,1.1 0 1 0 43.9,61.1A1.1,1.1 0 1 0 41.7,61.1ZM60.3,61.1A1.1,1.1 0 1 0 62.5,61.1A1.1,1.1 0 1 0 60.3,61.1Z" />
+        <!-- The needle -->
+        <path
+            android:fillColor="#fe8019"
+            android:pathData="M55.02,41.8A1.3,1.3 0 0 1 52.98,43.4L50.39,40.09A1.3,1.3 0 0 1 52.44,38.49Z" />
+    </group>
+</vector>
