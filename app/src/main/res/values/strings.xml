@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PlzWeightMe</string>
-    <!-- The name with a face that shows how things are going. -->
-    <string name="app_title_new" translatable="false">PlzWeightMe (o´ω`o)ﾉ</string>
-    <string name="app_title_waiting" translatable="false">PlzWeightMe (｡•́︿•̀｡)</string>
-    <string name="app_title_happy" translatable="false">PlzWeightMe (ﾉ◕ヮ◕)ﾉ</string>
-    <string name="app_title_brave" translatable="false">PlzWeightMe (ง •_•)ง</string>
-    <string name="app_title_proud" translatable="false">PlzWeightMe ＼(★^∀^★)／</string>
     <string name="settings">Settings</string>
     <string name="back">Back</string>
     <string name="save">Save</string>
@@ -40,16 +34,23 @@
     <!-- Discord -->
     <string name="connect">Connect Discord</string>
     <string name="post">Post to Discord</string>
+    <string name="share">Share card</string>
     <string name="posting">Posting\u2026</string>
     <string name="post_done">Posted to Discord</string>
     <string name="post_nothing">Nothing to post. Log a weight first.</string>
+    <string name="share_nothing">Nothing to share. Log a weight first.</string>
     <string name="post_bad_link">Discord doesn\'t know this webhook. Check the link in the settings.</string>
+    <string name="post_needs_thread">This channel is a forum. Add the link of your thread in the settings.</string>
+    <string name="post_bad_thread">Discord can\'t post in this thread. Check its link in the settings.</string>
     <string name="post_try_later">Couldn\'t reach Discord. Check your internet and try again.</string>
     <string name="post_refused">Discord didn\'t accept the message</string>
     <string name="discord">Discord</string>
     <string name="webhook">Webhook link</string>
-    <string name="webhook_help">In Discord: Server Settings, Integrations, Webhooks. Copy the link of the webhook for your channel and paste it here. Anyone with this link can post there, so keep it private.</string>
+    <string name="webhook_help">In Discord: Server Settings, Integrations, Webhooks. Make one for your channel, copy its link and paste it here. Anyone with this link can post there, so keep it private.</string>
     <string name="webhook_invalid">This isn\'t a Discord webhook link</string>
+    <string name="thread">Forum thread</string>
+    <string name="thread_help">Only needed to post in a thread, like one in a forum. In Discord, copy the link of the thread and paste it here.</string>
+    <string name="thread_invalid">This isn\'t a link to a Discord thread</string>
     <string name="connected">Connected</string>
     <string name="weekly">Weekly post</string>
     <string name="day">Day</string>
@@ -62,6 +63,7 @@
     <string name="goal">Goal</string>
     <string name="start_weight">Start weight</string>
     <string name="goal_weight">Goal weight</string>
+    <string name="set">Set</string>
     <string name="not_set">Not set</string>
     <string name="set_goal">Set your goal</string>
     <string name="goal_same">Start and goal can\'t be the same</string>

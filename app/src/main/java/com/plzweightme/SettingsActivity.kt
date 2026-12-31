@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.text.InputType
 import android.text.format.DateFormat
 import android.view.View
+import android.widget.EditText
 import android.widget.Switch
 import android.widget.TextView
 import com.plzweightme.background.Notes
@@ -44,6 +45,7 @@ class SettingsActivity : Activity() {
         }
         click(R.id.target_row) { askGoal() }
         click(R.id.webhook_row) { askWebhook() }
+        click(R.id.thread_row) { askThread() }
         click(R.id.day_row) { askDay() }
         click(R.id.weekly_time_row) {
             askTime(prefs.weeklyTime) {
@@ -92,6 +94,9 @@ class SettingsActivity : Activity() {
         text(R.id.target, prefs.target?.let { Kg.text(it) } ?: getString(R.string.not_set))
         text(R.id.webhook, getString(if (connected) R.string.connected else R.string.not_set))
 
+        show(R.id.thread_row, connected)
+        text(R.id.thread, getString(if (prefs.thread == null) R.string.not_set else R.string.set))
+
         weekly.isEnabled = connected
         weekly.isChecked = connected && prefs.weeklyOn
         text(R.id.day, prefs.weeklyDay.name())
@@ -130,11 +135,7 @@ class SettingsActivity : Activity() {
         prefs.webhook.orEmpty(),
         R.string.webhook_help,
         remove = if (prefs.webhook == null) null else ({ saveWebhook(null) }),
-        setUp = {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            maxLines = 4
-            setHorizontallyScrolling(false)
-        },
+        setUp = { linkInput() },
     ) { typed ->
         val link = typed.trim()
         if (!Discord.isLink(link)) return@askText R.string.webhook_invalid
@@ -142,9 +143,35 @@ class SettingsActivity : Activity() {
         null
     }
 
+    private fun askThread() = askText(
+        R.string.thread,
+        prefs.thread.orEmpty(),
+        R.string.thread_help,
+        remove = if (prefs.thread == null) null else ({ saveThread(null) }),
+        setUp = { linkInput() },
+    ) { typed ->
+        val id = Discord.threadId(typed.trim()) ?: return@askText R.string.thread_invalid
+        saveThread(id)
+        null
+    }
+
+    private fun saveThread(id: String?) {
+        prefs.thread = id
+        show()
+    }
+
+    private fun EditText.linkInput() {
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+        maxLines = 4
+        setHorizontallyScrolling(false)
+    }
+
     private fun saveWebhook(link: String?) {
         prefs.webhook = link
-        if (link == null) prefs.weeklyOn = false
+        if (link == null) {
+            prefs.thread = null
+            prefs.weeklyOn = false
+        }
         Weekly.plan(this)
         show()
     }

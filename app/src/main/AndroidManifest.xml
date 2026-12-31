@@ -42,6 +42,12 @@
             android:label="@string/settings"
             android:parentActivityName=".MainActivity" />
 
+        <provider
+            android:name=".ui.SharedCard"
+            android:authorities="${applicationId}.card"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <service
             android:name=".background.WeeklyJob"
             android:exported="false"

@@ -49,11 +49,8 @@ object Kg {
 /** Like "Thu 31 Dec 2026". */
 fun LocalDate.text(): String = format(FULL)
 
-/** Like "25 to 31 Dec", or "28 Dec to 3 Jan". */
-fun span(from: LocalDate, to: LocalDate): String {
-    val start = if (from.month == to.month) "${from.dayOfMonth}" else from.format(SHORT)
-    return "$start to ${to.format(SHORT)}"
-}
+/** Like "31 Dec". */
+fun LocalDate.short(): String = format(SHORT)
 
 private val FULL = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ENGLISH)
 private val SHORT = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)

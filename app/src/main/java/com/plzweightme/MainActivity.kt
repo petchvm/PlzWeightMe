@@ -11,12 +11,14 @@ import android.widget.Button
 import android.widget.ListView
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import com.plzweightme.background.Notes
 import com.plzweightme.core.Day
 import com.plzweightme.core.Entry
 import com.plzweightme.core.Goal
 import com.plzweightme.core.Kg
 import com.plzweightme.core.Mood
+import com.plzweightme.core.Post
 import com.plzweightme.core.Summary
 import com.plzweightme.core.perDay
 import com.plzweightme.core.text
@@ -25,6 +27,7 @@ import com.plzweightme.ui.EntryDialog
 import com.plzweightme.ui.Importer
 import com.plzweightme.ui.clock
 import com.plzweightme.ui.fitScreen
+import com.plzweightme.ui.shareCard
 import java.time.LocalDate
 
 class MainActivity : Activity() {
@@ -38,6 +41,7 @@ class MainActivity : Activity() {
     private val title by lazy { findViewById<TextView>(R.id.title) }
     private val list by lazy { findViewById<ListView>(R.id.list) }
     private val post by lazy { findViewById<Button>(R.id.post) }
+    private val share by lazy { findViewById<View>(R.id.share) }
     private val chart by lazy { header.findViewById<ChartView>(R.id.chart) }
     private val month by lazy { header.findViewById<Button>(R.id.month) }
     private val all by lazy { header.findViewById<Button>(R.id.all) }
@@ -68,6 +72,7 @@ class MainActivity : Activity() {
                 app.poster.post()
             }
         }
+        share.setOnClickListener { share() }
         if (saved == null) openAsked(intent)
     }
 
@@ -161,15 +166,10 @@ class MainActivity : Activity() {
         header.text(R.id.goal_target, Kg.text(goal.target))
     }
 
-    private fun showTitle() = title.setText(
-        when (Mood.of(history.entries, app.prefs.goal(history.entries), LocalDate.now())) {
-            Mood.NEW -> R.string.app_title_new
-            Mood.WAITING -> R.string.app_title_waiting
-            Mood.HAPPY -> R.string.app_title_happy
-            Mood.BRAVE -> R.string.app_title_brave
-            Mood.PROUD -> R.string.app_title_proud
-        },
-    )
+    private fun showTitle() {
+        val mood = Mood.of(history.entries, app.prefs.goal(history.entries), LocalDate.now())
+        title.text = listOf(getString(R.string.app_name), mood.face).joinToString(" ")
+    }
 
     private fun showChart() {
         val newest = allDays.lastOrNull()?.date
@@ -187,7 +187,19 @@ class MainActivity : Activity() {
         all.isSelected = everything
     }
 
+    private fun share() {
+        val entries = app.store.all()
+        val post = Post.of(entries, app.prefs.goal(entries), LocalDate.now())
+        if (post == null) {
+            Toast.makeText(this, R.string.share_nothing, Toast.LENGTH_LONG).show()
+            return
+        }
+        share.isEnabled = false
+        shareCard(post) { share.isEnabled = true }
+    }
+
     private fun showPost() {
+        share.show(history.entries.isNotEmpty())
         post.isEnabled = !app.poster.busy
         post.setText(
             when {

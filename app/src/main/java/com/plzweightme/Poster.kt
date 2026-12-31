@@ -4,8 +4,8 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import com.plzweightme.core.Discord
-import com.plzweightme.core.Message
-import com.plzweightme.core.Summary
+import com.plzweightme.core.Post
+import com.plzweightme.ui.Card
 import java.time.LocalDate
 
 /** Posts when the button is tapped. Outlives the screen, so turning the phone can't post twice. */
@@ -19,17 +19,17 @@ class Poster(private val app: App) {
     fun post() {
         val link = app.prefs.webhook ?: return
         if (busy) return
+        val thread = app.prefs.thread
         val entries = app.store.all()
-        val summary = Summary.of(entries, LocalDate.now())
-        if (summary == null) {
+        val post = Post.of(entries, app.prefs.goal(entries), LocalDate.now())
+        if (post == null) {
             say(R.string.post_nothing)
             return
         }
-        val json = Message.json(summary, app.prefs.goal(entries))
         busy = true
         onChange?.invoke()
         Thread {
-            val answer = Discord.send(link, json)
+            val answer = Discord.send(link, thread, post.json, Card.png(post))
             main.post {
                 busy = false
                 onChange?.invoke()
@@ -44,6 +44,8 @@ class Poster(private val app: App) {
 fun Discord.Answer.text() = when (this) {
     Discord.Answer.POSTED -> R.string.post_done
     Discord.Answer.BAD_LINK -> R.string.post_bad_link
+    Discord.Answer.NEEDS_THREAD -> R.string.post_needs_thread
+    Discord.Answer.BAD_THREAD -> R.string.post_bad_thread
     Discord.Answer.TRY_LATER -> R.string.post_try_later
     Discord.Answer.REFUSED -> R.string.post_refused
 }

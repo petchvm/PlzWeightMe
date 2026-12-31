@@ -10,11 +10,11 @@ import android.os.Handler
 import com.plzweightme.R
 import com.plzweightme.app
 import com.plzweightme.core.Discord
-import com.plzweightme.core.Message
-import com.plzweightme.core.Summary
+import com.plzweightme.core.Post
 import com.plzweightme.core.Times
 import com.plzweightme.core.text
 import com.plzweightme.text
+import com.plzweightme.ui.Card
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -68,11 +68,11 @@ object Weekly {
 
         // Ends on the day it was due, even when it is sent later.
         val entries = context.app.store.all()
-        val summary = Summary.of(entries, due.toLocalDate())
-        val news = if (summary == null) {
+        val post = Post.of(entries, prefs.goal(entries), due.toLocalDate())
+        val news = if (post == null) {
             R.string.weekly_nothing
         } else {
-            val answer = Discord.send(link, Message.json(summary, prefs.goal(entries)))
+            val answer = Discord.send(link, prefs.thread, post.json, Card.png(post))
             if (answer == Discord.Answer.TRY_LATER) return false
             if (answer != Discord.Answer.POSTED) Notes.weeklyFailed(context, answer.text())
             answer.text()

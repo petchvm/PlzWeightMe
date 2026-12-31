@@ -111,6 +111,20 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
             </LinearLayout>
+            <LinearLayout
+                android:id="@+id/thread_row"
+                style="@style/Row">
+
+                <TextView
+                    style="@style/RowName"
+                    android:text="@string/thread" />
+
+                <TextView
+                    android:id="@+id/thread"
+                    style="@style/Note"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
             <Switch
                 android:id="@+id/weekly"
                 style="@style/Row"

@@ -44,36 +44,6 @@ class SummaryTest {
         assertNull(Summary.of(listOf(entry("2027-01-03T07:00", 85_000)), end))
     }
 
-    private fun message(description: String, color: Int) =
-        """{"allowed_mentions":{"parse":[]},"embeds":[{"description":"$description",""" +
-            """"color":$color,"footer":{"text":"27 Dec to 2 Jan"}}]}"""
-
-    @Test
-    fun `writes a short message, green on the way to the goal`() {
-        assertEquals(
-            message("""# 85.05 kg\n**-0.98 kg** vs last week\n**5.05 kg** to go""", 0x98971A),
-            Message.json(Summary.of(week, end)!!, goal),
-        )
-    }
-
-    @Test
-    fun `turns orange when the week went the other way`() {
-        assertEquals(
-            message("""# 85.05 kg\n**-0.98 kg** vs last week\n**4.95 kg** to go""", 0xFE8019),
-            Message.json(Summary.of(week, end)!!, Goal(80_000, 90_000)),
-        )
-    }
-
-    @Test
-    fun `leaves out what it doesn't know`() {
-        val first = Summary.of(week.take(1), end)!!
-        assertEquals(message("# 85.05 kg", 0x98971A), Message.json(first, null))
-        assertEquals(
-            message("""# 85.05 kg\n**Goal reached!**""", 0x98971A),
-            Message.json(first, Goal(90_000, 86_000)),
-        )
-    }
-
     @Test
     fun `picks a face that fits`() {
         assertEquals(Mood.NEW, Mood.of(emptyList(), goal, end))

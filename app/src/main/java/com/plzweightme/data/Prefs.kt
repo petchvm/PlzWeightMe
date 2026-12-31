@@ -47,6 +47,11 @@ class Prefs(context: Context) {
         get() = phone.getString("webhook", null)
         set(value) = phone.edit().putString("webhook", value).apply()
 
+    /** The ID of the thread to post in, or null for the channel itself. */
+    var thread: String?
+        get() = phone.getString("thread", null)
+        set(value) = phone.edit().putString("thread", value).apply()
+
     var weeklyOn: Boolean
         get() = phone.getBoolean("weekly_on", false)
         set(value) = phone.edit().putBoolean("weekly_on", value).apply()

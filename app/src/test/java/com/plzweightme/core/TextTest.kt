@@ -1,6 +1,5 @@
 package com.plzweightme.core
 
-import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -35,11 +34,5 @@ class TextTest {
         assertEquals("-0.4 kg", Kg.change(-400.0))
         assertEquals("0.0 kg", Kg.change(-4.9))
         assertEquals("0.0 kg", Kg.change(0.0))
-    }
-
-    @Test
-    fun `names the month once if it can`() {
-        assertEquals("4 to 10 Jan", span(LocalDate.of(2027, 1, 4), LocalDate.of(2027, 1, 10)))
-        assertEquals("28 Dec to 3 Jan", span(LocalDate.of(2026, 12, 28), LocalDate.of(2027, 1, 3)))
     }
 }
