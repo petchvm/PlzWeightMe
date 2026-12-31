@@ -10,7 +10,7 @@
 
     <!-- Main screen -->
     <string name="empty_title">No weights yet</string>
-    <string name="empty_text">Tap + to log your first one, or bring in your history from WeightLogger.</string>
+    <string name="empty_text">Tap + to log your first one, or bring in your history from another app or a spreadsheet.</string>
     <string name="goal_left">%1$s to go (%2$d%% done)</string>
     <string name="goal_reached">You reached your goal!</string>
     <string name="week">7-day average %1$s, %2$s from the week before</string>
@@ -21,6 +21,53 @@
     <string name="range_month">30 days</string>
     <string name="range_all">All</string>
     <string name="history">History</string>
+    <plurals name="picked">
+        <item quantity="one">%1$d picked</item>
+        <item quantity="other">%1$d picked</item>
+    </plurals>
+    <string name="pick_all">All</string>
+    <string name="pick_none">None</string>
+    <plurals name="delete_many">
+        <item quantity="one">Delete %1$d weight?</item>
+        <item quantity="other">Delete %1$d weights?</item>
+    </plurals>
+    <string name="delete_range">From %1$s to %2$s. To keep a copy, export them in the settings first.</string>
+    <plurals name="deleted">
+        <item quantity="one">Deleted %1$d weight</item>
+        <item quantity="other">Deleted %1$d weights</item>
+    </plurals>
+    <string name="undo">Undo</string>
+
+    <!-- Statistics -->
+    <string name="stats">Statistics</string>
+    <string name="pace">Each week</string>
+    <string name="pace_note">Over the last 4 weeks</string>
+    <string name="pace_unknown">Not yet</string>
+    <string name="pace_needs">Needs about 2 weeks of weights</string>
+    <string name="goal_day">Goal around</string>
+    <string name="goal_day_note">If you keep this up</string>
+    <string name="goal_day_never">The last 4 weeks don\'t lead there</string>
+    <string name="since_start">Since the start</string>
+    <string name="lowest">Lowest</string>
+    <string name="highest">Highest</string>
+    <string name="streak">Days in a row</string>
+    <string name="streak_longest">Longest: %1$s</string>
+    <string name="this_month">Logged this month</string>
+    <string name="days_of">%1$d of %2$d days</string>
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="months">Average by month</string>
+    <string name="month_change">%1$s from the month before</string>
+    <string name="month_same">Same as the month before</string>
+    <string name="months_all">Show all %1$d months</string>
+    <string name="months_few">Show fewer months</string>
+
+    <!-- Widget -->
+    <string name="widget_text">Your latest weight, with a button to log</string>
+    <string name="widget_sample" translatable="false">84.35 kg</string>
+    <string name="widget_sample_face" translatable="false">(ﾉ◕ヮ◕)ﾉ</string>
 
     <!-- Logging -->
     <string name="add">Log weight</string>
@@ -36,6 +83,11 @@
     <string name="post">Post to Discord</string>
     <string name="share">Share card</string>
     <string name="posting">Posting\u2026</string>
+    <string name="post_ask">Post this to Discord?</string>
+    <string name="post_yes">Post</string>
+    <string name="remove_done">Post removed from Discord</string>
+    <string name="remove_offline">Couldn\'t reach Discord, so the post is still there</string>
+    <string name="remove_refused">Couldn\'t remove the post. You can still delete it in Discord.</string>
     <string name="post_done">Posted to Discord</string>
     <string name="post_nothing">Nothing to post. Log a weight first.</string>
     <string name="share_nothing">Nothing to share. Log a weight first.</string>
@@ -75,10 +127,10 @@
     <string name="remind_title">Time to log your weight</string>
     <string name="remind_text">You haven\'t logged it today.</string>
 
-    <!-- Import -->
+    <!-- Import and export -->
     <string name="data">History</string>
-    <string name="import_csv">Import from WeightLogger</string>
-    <string name="import_help">In WeightLogger, tap Export, then CSV. The file goes to Download/WeightLogger.</string>
+    <string name="import_files">Import weights</string>
+    <string name="import_help">From a CSV, Excel or Fitbit file with a date and a weight. Most weight apps can export one.</string>
     <string name="import_title">Import weights?</string>
     <string name="import_yes">Import</string>
     <plurals name="import_found">
@@ -94,6 +146,25 @@
         <item quantity="other">Imported %1$d weights.</item>
     </plurals>
     <string name="import_known">Already here: %1$d.</string>
-    <string name="import_nothing">No WeightLogger weights in that file</string>
+    <plurals name="import_useless">
+        <item quantity="one">%1$d file had no weights in it.</item>
+        <item quantity="other">%1$d files had no weights in them.</item>
+    </plurals>
+    <string name="import_as_kg">The file doesn\'t say if they are in kg or pounds. This reads them as kg.</string>
+    <string name="import_as_lb">The file doesn\'t say if they are in kg or pounds. This reads them as pounds.</string>
+    <string name="import_use_kg">They\'re in kg</string>
+    <string name="import_use_lb">They\'re in pounds</string>
+    <string name="import_nothing">No weights found. The file needs a date and a weight on each line.</string>
+    <string name="export">Export weights</string>
+    <string name="export_help">Saves every weight to a file. You can import it again later.</string>
+    <string name="export_title">Export as</string>
+    <string name="export_csv">CSV, for any app</string>
+    <string name="export_excel">Excel</string>
+    <string name="export_nothing">There are no weights to export yet</string>
+    <string name="export_failed">Couldn\'t save the file there. Try another place.</string>
+    <plurals name="export_done">
+        <item quantity="one">Exported %1$d weight</item>
+        <item quantity="other">Exported %1$d weights</item>
+    </plurals>
     <string name="import_no_picker">This phone has no app to pick files with</string>
 </resources>

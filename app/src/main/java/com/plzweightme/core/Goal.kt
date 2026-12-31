@@ -9,6 +9,9 @@ data class Goal(val start: Int, val target: Int) {
 
     fun left(grams: Int) = if (reached(grams)) 0 else abs(grams - target)
 
+    /** Whole kilograms from the start toward the goal. */
+    fun kilos(grams: Int) = maxOf(0, if (target <= start) start - grams else grams - start) / 1000
+
     /** 0 to 100. Rounded down, so it only says 100 when the goal is really reached. */
     fun percent(grams: Int): Int = when {
         reached(grams) -> 100

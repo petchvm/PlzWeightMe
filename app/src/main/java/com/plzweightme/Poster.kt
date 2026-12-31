@@ -6,7 +6,6 @@ import android.widget.Toast
 import com.plzweightme.core.Discord
 import com.plzweightme.core.Post
 import com.plzweightme.ui.Card
-import java.time.LocalDate
 
 /** Posts when the button is tapped. Outlives the screen, so turning the phone can't post twice. */
 class Poster(private val app: App) {
@@ -16,24 +15,40 @@ class Poster(private val app: App) {
         private set
     var onChange: (() -> Unit)? = null
 
-    fun post() {
+    fun post(post: Post) {
         val link = app.prefs.webhook ?: return
-        if (busy) return
         val thread = app.prefs.thread
-        val entries = app.store.all()
-        val post = Post.of(entries, app.prefs.goal(entries), LocalDate.now())
-        if (post == null) {
-            say(R.string.post_nothing)
-            return
+        run({ Discord.send(link, thread, post.json, Card.png(post)) }) { sent ->
+            if (sent.answer == Discord.Answer.DONE && sent.id != null) {
+                app.undo.offer(app.getString(R.string.post_done)) { remove(link, thread, sent.id) }
+            } else {
+                say(sent.answer.text())
+            }
         }
+    }
+
+    private fun remove(link: String, thread: String?, id: String) =
+        run({ Discord.remove(link, thread, id) }) { answer ->
+            say(
+                when (answer) {
+                    Discord.Answer.DONE -> R.string.remove_done
+                    Discord.Answer.TRY_LATER -> R.string.remove_offline
+                    else -> R.string.remove_refused
+                },
+            )
+        }
+
+    /** Asks Discord something in the background. One thing at a time. */
+    private fun <T> run(ask: () -> T, done: (T) -> Unit) {
+        if (busy) return
         busy = true
         onChange?.invoke()
         Thread {
-            val answer = Discord.send(link, thread, post.json, Card.png(post))
+            val answer = ask()
             main.post {
                 busy = false
                 onChange?.invoke()
-                say(answer.text())
+                done(answer)
             }
         }.start()
     }
@@ -42,7 +57,7 @@ class Poster(private val app: App) {
 }
 
 fun Discord.Answer.text() = when (this) {
-    Discord.Answer.POSTED -> R.string.post_done
+    Discord.Answer.DONE -> R.string.post_done
     Discord.Answer.BAD_LINK -> R.string.post_bad_link
     Discord.Answer.NEEDS_THREAD -> R.string.post_needs_thread
     Discord.Answer.BAD_THREAD -> R.string.post_bad_thread

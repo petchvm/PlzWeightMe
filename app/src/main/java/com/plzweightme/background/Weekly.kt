@@ -72,9 +72,9 @@ object Weekly {
         val news = if (post == null) {
             R.string.weekly_nothing
         } else {
-            val answer = Discord.send(link, prefs.thread, post.json, Card.png(post))
+            val answer = Discord.send(link, prefs.thread, post.json, Card.png(post)).answer
             if (answer == Discord.Answer.TRY_LATER) return false
-            if (answer != Discord.Answer.POSTED) Notes.weeklyFailed(context, answer.text())
+            if (answer != Discord.Answer.DONE) Notes.weeklyFailed(context, answer.text())
             answer.text()
         }
         prefs.weeklyNews = "${LocalDate.now().text()}: ${context.getString(news)}"

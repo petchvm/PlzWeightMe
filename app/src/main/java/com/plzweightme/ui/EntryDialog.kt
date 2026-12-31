@@ -93,7 +93,7 @@ class EntryDialog(
             .setTitle(R.string.delete_ask)
             .setMessage("${Kg.text(entry.grams)}, ${entry.at.toLocalDate().text()}")
             .setPositiveButton(R.string.delete) { _, _ ->
-                activity.app.store.delete(entry.id)
+                activity.deleteWeights(listOf(entry))
                 done()
             }
             .setNegativeButton(R.string.cancel, null)

@@ -26,10 +26,11 @@ class PostTest {
         assertEquals("-0.65 kg", post.change)
         assertEquals("5.05 kg", post.left)
         assertEquals(true, post.good)
-        assertEquals(Mood.HAPPY.face, post.face)
+        assertEquals("New lowest weight!", post.milestone)
+        assertEquals(Mood.PROUD.face, post.face)
         assertEquals(
             """{"allowed_mentions":{"parse":[]},"attachments":[{"id":0,"filename":"weight.png",""" +
-                """"description":"85.05 kg on Sat 2 Jan 2027. -0.65 kg weekly average. 5.05 kg to go"}]}""",
+                """"description":"85.05 kg on Sat 2 Jan 2027. -0.65 kg weekly average. 5.05 kg to go. New lowest weight!"}]}""",
             post.json,
         )
     }
@@ -48,6 +49,7 @@ class PostTest {
         assertNull(post.left)
         assertNull(post.good)
         assertFalse(post.reached)
+        assertNull(post.milestone)
         assertEquals("85.0 kg on Sat 2 Jan 2027", post.words)
         assertNull(Post.of(entries(85_000), goal, end.plusDays(7)))
     }
@@ -55,18 +57,23 @@ class PostTest {
     @Test
     fun `celebrates the goal`() {
         val post = Post.of(twoWeeks, Goal(90_000, 86_000), end)!!
-        assertTrue(post.reached)
+        assertTrue(post.showsReached)
         assertNull(post.left)
         assertNull(post.good)
         assertEquals(Mood.PROUD.face, post.face)
-        assertTrue(post.words, post.words.endsWith(". Goal reached!"))
+        assertTrue(post.words, post.words.endsWith("average. Goal reached!"))
+
+        // The first time gets a banner, and says it only once.
+        val first = Post.of(twoWeeks, Goal(90_000, 85_500), end)!!
+        assertEquals(Milestone.GOAL, first.milestone)
+        assertFalse(first.showsReached)
+        assertTrue(first.words, first.words.endsWith("average. Goal reached!"))
     }
 
     @Test
     fun `says so when the weight is from an earlier day`() {
         val post = Post.of(twoWeeks, goal, end.plusDays(1))!!
         assertEquals("Sun 3 Jan 2027 (weighed 2 Jan)", post.date)
-        assertEquals(Mood.HAPPY.face, post.face)
     }
 
     @Test

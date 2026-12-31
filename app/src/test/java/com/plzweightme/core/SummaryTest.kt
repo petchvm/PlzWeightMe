@@ -48,7 +48,10 @@ class SummaryTest {
     fun `picks a face that fits`() {
         assertEquals(Mood.NEW, Mood.of(emptyList(), goal, end))
         assertEquals(Mood.WAITING, Mood.of(week, goal, end.plusDays(1)))
-        assertEquals(Mood.HAPPY, Mood.of(week, goal, end))
+        assertEquals(Mood.PROUD, Mood.of(week, goal, end))
+        // Not a new lowest weight.
+        val lower = week + entry("2026-12-01T07:00", 83_000)
+        assertEquals(Mood.HAPPY, Mood.of(lower, goal, end))
         assertEquals(Mood.HAPPY, Mood.of(week, null, end))
         assertEquals(Mood.BRAVE, Mood.of(week, Goal(80_000, 90_000), end))
         assertEquals(Mood.PROUD, Mood.of(week, Goal(90_000, 86_000), end))

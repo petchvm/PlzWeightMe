@@ -12,7 +12,11 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.ImageView
 import com.plzweightme.R
+import com.plzweightme.app
+import com.plzweightme.core.Entry
+import com.plzweightme.core.Post
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -87,5 +91,34 @@ fun AlertDialog.showTyping(input: EditText, save: () -> Unit) {
     input.setOnEditorActionListener { _, action, _ ->
         if (action == EditorInfo.IME_ACTION_DONE) save()
         action == EditorInfo.IME_ACTION_DONE
+    }
+}
+
+/** Shows the card that would be posted, because a post can't be missed by others. */
+fun Activity.askToPost(post: Post, yes: () -> Unit): AlertDialog {
+    val picture = ImageView(this).apply {
+        setImageBitmap(Card.draw(post))
+        adjustViewBounds = true
+        contentDescription = post.words
+    }
+    val side = resources.getDimensionPixelSize(R.dimen.dialog_side)
+    val frame = FrameLayout(this).apply {
+        setPadding(side, side * 2 / 3, side, 0)
+        addView(picture)
+    }
+    return AlertDialog.Builder(this)
+        .setTitle(R.string.post_ask)
+        .setView(frame)
+        .setPositiveButton(R.string.post_yes) { _, _ -> yes() }
+        .setNegativeButton(R.string.cancel, null)
+        .show()
+}
+
+/** Deletes the weights, and offers to put them back. */
+fun Activity.deleteWeights(entries: List<Entry>) {
+    val app = app
+    app.store.delete(entries)
+    app.undo.offer(resources.getQuantityString(R.plurals.deleted, entries.size, entries.size)) {
+        app.store.restore(entries)
     }
 }

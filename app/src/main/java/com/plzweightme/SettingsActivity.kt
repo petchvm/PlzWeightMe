@@ -16,7 +16,9 @@ import com.plzweightme.background.Reminder
 import com.plzweightme.background.Weekly
 import com.plzweightme.core.Discord
 import com.plzweightme.core.Kg
+import com.plzweightme.ui.Exporter
 import com.plzweightme.ui.Importer
+import com.plzweightme.ui.WeightWidget
 import com.plzweightme.ui.askText
 import com.plzweightme.ui.clock
 import com.plzweightme.ui.fitScreen
@@ -30,6 +32,7 @@ class SettingsActivity : Activity() {
 
     private val prefs get() = app.prefs
     private val importer = Importer(this) {}
+    private val exporter = Exporter(this)
 
     private val reminder by lazy { findViewById<Switch>(R.id.reminder) }
     private val weekly by lazy { findViewById<Switch>(R.id.weekly) }
@@ -60,6 +63,7 @@ class SettingsActivity : Activity() {
             }
         }
         click(R.id.import_row) { importer.pick() }
+        click(R.id.export_row) { exporter.ask() }
 
         reminder.setOnCheckedChangeListener { _, on ->
             if (on == prefs.reminderOn) return@setOnCheckedChangeListener
@@ -85,8 +89,10 @@ class SettingsActivity : Activity() {
     }
 
     @Deprecated("The replacement needs a library")
-    override fun onActivityResult(request: Int, result: Int, data: Intent?) =
+    override fun onActivityResult(request: Int, result: Int, data: Intent?) {
         importer.onResult(request, result, data)
+        exporter.onResult(request, result, data)
+    }
 
     private fun show() {
         val connected = prefs.webhook != null
@@ -126,6 +132,8 @@ class SettingsActivity : Activity() {
             // Progress can't be measured without a distance.
             if (grams == other) return@askText R.string.goal_same
             save(grams)
+            // The face on it depends on the goal.
+            WeightWidget.update(this)
             show()
             null
         }

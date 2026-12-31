@@ -13,6 +13,8 @@ enum class Mood(val face: String) {
 
     /** The week went the wrong way, which calls for courage and not for a sad face. */
     BRAVE("(ง •_•)ง"),
+
+    /** The goal or a milestone. */
     PROUD("＼(★^∀^★)／");
 
     companion object {
@@ -20,10 +22,12 @@ enum class Mood(val face: String) {
         fun of(entries: List<Entry>, goal: Goal?, today: LocalDate): Mood {
             val latest = entries.maxByOrNull { it.at } ?: return NEW
             if (latest.at.toLocalDate() < today) return WAITING
-            return Summary.of(entries, today)?.let { of(it, goal) } ?: HAPPY
+            val week = Summary.of(entries, today) ?: return HAPPY
+            return of(week, goal, Milestone.of(entries.perDay(), week, goal))
         }
 
-        fun of(week: Summary, goal: Goal?): Mood = when {
+        fun of(week: Summary, goal: Goal?, milestone: String?): Mood = when {
+            milestone != null -> PROUD
             goal == null -> HAPPY
             goal.reached(week.latest.grams) -> PROUD
             week.change != null && goal.isAway(week.change) -> BRAVE

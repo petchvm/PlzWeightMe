@@ -8,6 +8,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Shader
 import android.graphics.Typeface
+import com.plzweightme.core.Milestone
 import com.plzweightme.core.Post
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
@@ -25,6 +26,7 @@ object Card {
     private const val RIGHT = WIDTH - LEFT
     private const val CHART_TOP = 120f
     private const val CHART_HEIGHT = 92f
+    private const val BANNER = 44f
 
     private val PAGE = Color.parseColor("#1d2021")
     private val TEXT = Color.parseColor("#ebdbb2")
@@ -37,28 +39,44 @@ object Card {
     private val BOLD = Typeface.create("sans-serif", Typeface.BOLD)
 
     fun png(post: Post): ByteArray {
+        val picture = draw(post)
+        val png = ByteArrayOutputStream()
+        picture.compress(Bitmap.CompressFormat.PNG, 100, png)
+        picture.recycle()
+        return png.toByteArray()
+    }
+
+    fun draw(post: Post): Bitmap {
         val hasChart = post.chart.size > 1
-        val hasNumbers = post.change != null || post.left != null || post.reached
+        val hasNumbers = post.change != null || post.left != null || post.showsReached
         val numbers = if (hasChart) CHART_TOP + CHART_HEIGHT + 33 else 144f
-        val height = when {
+        val normal = when {
             hasNumbers -> numbers + 24
             hasChart -> CHART_TOP + CHART_HEIGHT + 24
             else -> 132f
         }
+        val height = normal + if (post.milestone == null) 0f else BANNER
         val picture = Bitmap.createBitmap(
             (WIDTH * SCALE).toInt(), (height * SCALE).toInt(), Bitmap.Config.ARGB_8888,
         )
         val canvas = Canvas(picture)
         canvas.scale(SCALE, SCALE)
         canvas.drawRoundRect(0f, 0f, WIDTH, height, 14f, 14f, fill(PAGE))
+        if (post.milestone != null) drawBanner(canvas, post.milestone, normal, height)
         drawTop(canvas, post, hasChart)
         if (hasChart) drawChart(canvas, post)
         drawNumbers(canvas, post, numbers)
+        return picture
+    }
 
-        val png = ByteArrayOutputStream()
-        picture.compress(Bitmap.CompressFormat.PNG, 100, png)
-        picture.recycle()
-        return png.toByteArray()
+    /** A yellow strip along the bottom, for a week with something to celebrate. */
+    private fun drawBanner(canvas: Canvas, words: String, top: Float, bottom: Float) {
+        canvas.save()
+        canvas.clipRect(0f, top, WIDTH, bottom)
+        canvas.drawRoundRect(0f, top - 14, WIDTH, bottom, 14f, 14f, fill(YELLOW))
+        canvas.restore()
+        val letters = text(PAGE, 19f, BOLD)
+        canvas.drawText(words, (WIDTH - letters.measureText(words)) / 2, (top + bottom) / 2 + 6.8f, letters)
     }
 
     private fun drawTop(canvas: Canvas, post: Post, hasChart: Boolean) {
@@ -120,7 +138,7 @@ object Card {
         val strong = text(TEXT, 16f, BOLD)
         val quiet = text(MUTED, 16f)
         val goal = when {
-            post.reached -> "Goal reached!" to ""
+            post.showsReached -> Milestone.GOAL to ""
             post.left != null -> post.left to " to go"
             else -> null
         }

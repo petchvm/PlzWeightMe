@@ -47,8 +47,8 @@ class DiscordTest {
     @Test
     fun `sends the message and understands the answer`() {
         val answers = listOf(
-            Triple(200, "{}", Discord.Answer.POSTED),
-            Triple(204, "", Discord.Answer.POSTED),
+            Triple(200, "{}", Discord.Answer.DONE),
+            Triple(204, "", Discord.Answer.DONE),
             Triple(400, """{"code": 50035}""", Discord.Answer.REFUSED),
             Triple(400, """{"message": "a", "code": 220001}""", Discord.Answer.NEEDS_THREAD),
             Triple(400, """{"message": "a", "code": 10003}""", Discord.Answer.BAD_THREAD),
@@ -69,7 +69,7 @@ class DiscordTest {
         val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
         server.createContext("/") {
             got = "${it.requestMethod} ${it.requestURI}"
-            type = it.requestHeaders.getFirst("Content-Type")
+            type = it.requestHeaders.getFirst("Content-Type").orEmpty()
             form = it.requestBody.reader().readText()
             it.sendResponseHeaders(code, if (body.isEmpty()) -1 else body.length.toLong())
             if (body.isNotEmpty()) it.responseBody.write(body.toByteArray())
@@ -81,7 +81,7 @@ class DiscordTest {
             for ((status, text, answer) in answers) {
                 code = status
                 body = text
-                assertEquals("$status $text", answer, Discord.send(link, null, """{"a":1}""", png))
+                assertEquals("$status $text", answer, Discord.send(link, null, """{"a":1}""", png).answer)
                 assertEquals("POST /hook?wait=true", got)
             }
             val line = "--" + type.substringAfter("multipart/form-data; boundary=")
@@ -95,6 +95,25 @@ class DiscordTest {
 
             Discord.send(link, "123", "{}", png)
             assertEquals("POST /hook?wait=true&thread_id=123", got)
+
+            // The message has the ID it needs to remove it, between others.
+            code = 200
+            body = """{"attachments": [{"id": "5"}], "content": "}\"id\": \"6\"", "author": {"id": "7"}, "id": "42"}"""
+            assertEquals("42", Discord.send(link, "123", "{}", png).id)
+            body = "{}"
+            assertNull(Discord.send(link, null, "{}", png).id)
+
+            code = 204
+            body = ""
+            assertEquals(Discord.Answer.DONE, Discord.remove(link, "123", "42"))
+            assertEquals("DELETE /hook/messages/42?thread_id=123", got)
+            assertEquals(Discord.Answer.DONE, Discord.remove(link, null, "42"))
+            assertEquals("DELETE /hook/messages/42", got)
+            code = 404
+            body = """{"message": "Unknown Message", "code": 10008}"""
+            assertEquals(Discord.Answer.DONE, Discord.remove(link, null, "42"))
+            body = """{"message": "Unknown Webhook", "code": 10015}"""
+            assertEquals(Discord.Answer.BAD_LINK, Discord.remove(link, null, "42"))
         } finally {
             server.stop(0)
         }
@@ -102,6 +121,7 @@ class DiscordTest {
 
     @Test
     fun `asks to try later without a connection`() {
-        assertEquals(Discord.Answer.TRY_LATER, Discord.send("http://127.0.0.1:1/hook", null, "{}", ByteArray(0)))
+        assertEquals(Discord.Answer.TRY_LATER, Discord.send("http://127.0.0.1:1/hook", null, "{}", ByteArray(0)).answer)
+        assertEquals(Discord.Answer.TRY_LATER, Discord.remove("http://127.0.0.1:1/hook", null, "1"))
     }
 }

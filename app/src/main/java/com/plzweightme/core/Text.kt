@@ -38,12 +38,15 @@ object Kg {
     fun parse(typed: String): Int? {
         val clean = typed.trim().replace(',', '.')
         if (!clean.matches(Regex("""\d{1,3}(\.\d*)?"""))) return null
-        val grams = BigDecimal(clean.trimEnd('.'))
-            .setScale(2, RoundingMode.HALF_UP)
-            .movePointRight(3)
-            .toInt()
-        return grams.takeIf { it in LEAST..MOST }
+        return grams(BigDecimal(clean.trimEnd('.')).movePointRight(3))
     }
+
+    /** Rounded to two decimals of a kilogram, or null if this can't be a body weight. */
+    fun grams(exact: BigDecimal): Int? = exact.movePointLeft(3)
+        .setScale(2, RoundingMode.HALF_UP)
+        .movePointRight(3)
+        .takeIf { it >= BigDecimal(LEAST) && it <= BigDecimal(MOST) }
+        ?.toInt()
 }
 
 /** Like "Thu 31 Dec 2026". */

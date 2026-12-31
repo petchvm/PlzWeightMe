@@ -13,12 +13,18 @@ class Post private constructor(week: Summary, allDays: List<Day>, goal: Goal?) {
     val date = week.to.text() +
         if (week.latest.date == week.to) "" else " (weighed ${week.latest.date.short()})"
 
-    val face = Mood.of(week, goal).face
+    /** Something to celebrate, like "3 kg lost!", or null. */
+    val milestone = Milestone.of(allDays, week, goal)
+
+    val face = Mood.of(week, goal, milestone).face
 
     /** How the average moved since the week before, like "+0.65 kg". */
     val change: String? = week.change?.let(Kg::change)
 
     val reached = goal != null && goal.reached(week.latest.grams)
+
+    /** The banner says so already in the week it happens. */
+    val showsReached = reached && milestone == null
 
     /** If the change is good news, or null if there is nothing to say about it. */
     val good: Boolean? = when {
@@ -43,7 +49,7 @@ class Post private constructor(week: Summary, allDays: List<Day>, goal: Goal?) {
         "$weight kg on $date",
         change?.let { "$it weekly average" },
         left?.let { "$it to go" },
-        if (reached) "Goal reached!" else null,
+        milestone ?: if (reached) Milestone.GOAL else null,
     ).joinToString(". ")
 
     val json = """{"allowed_mentions":{"parse":[]},""" +

@@ -223,7 +223,7 @@
 
                 <TextView
                     style="@style/RowName"
-                    android:text="@string/import_csv" />
+                    android:text="@string/import_files" />
 
             </LinearLayout>
 
@@ -231,6 +231,19 @@
                 android:id="@+id/import_help"
                 style="@style/RowNote"
                 android:text="@string/import_help" />
+
+            <LinearLayout
+                android:id="@+id/export_row"
+                style="@style/Row">
+
+                <TextView
+                    style="@style/RowName"
+                    android:text="@string/export" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/RowNote"
+                android:text="@string/export_help" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

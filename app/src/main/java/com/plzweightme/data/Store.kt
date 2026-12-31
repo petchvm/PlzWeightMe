@@ -13,7 +13,8 @@ import java.time.temporal.ChronoUnit
  * All logged weights. Times are saved as the clock showed them, like 2026-12-31T09:40, so a trip to
  * another time zone doesn't move old weights to another day.
  */
-class Store(context: Context) : SQLiteOpenHelper(context, "weights.db", null, 1) {
+class Store(context: Context, private val changed: () -> Unit) :
+    SQLiteOpenHelper(context, "weights.db", null, 1) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE weights (id INTEGER PRIMARY KEY, at TEXT NOT NULL, grams INTEGER NOT NULL)")
@@ -44,29 +45,43 @@ class Store(context: Context) : SQLiteOpenHelper(context, "weights.db", null, 1)
         } else {
             writableDatabase.update("weights", values(entry), "id = ?", arrayOf("${entry.id}"))
         }
+        changed()
     }
 
-    fun delete(id: Long) {
-        writableDatabase.delete("weights", "id = ?", arrayOf("$id"))
+    fun delete(entries: List<Entry>) {
+        change { db -> for (entry in entries) db.delete("weights", "id = ?", arrayOf("${entry.id}")) }
+    }
+
+    /** Puts deleted entries back. They get new IDs, because the old ones may be in use again. */
+    fun restore(entries: List<Entry>) {
+        change { db -> for (entry in entries) db.insertOrThrow("weights", null, values(entry)) }
     }
 
     /** Skips entries whose minute is already taken, so importing twice is harmless. */
     fun addNew(entries: List<Entry>): Int {
-        val db = writableDatabase
         var added = 0
-        db.beginTransaction()
-        try {
+        change { db ->
             val taken = all().mapTo(HashSet()) { it.at }
             for (entry in entries) {
                 if (!taken.add(entry.at)) continue
                 db.insertOrThrow("weights", null, values(entry))
                 added++
             }
+        }
+        return added
+    }
+
+    /** Does all of [work], or nothing if something goes wrong halfway. */
+    private fun change(work: (SQLiteDatabase) -> Unit) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            work(db)
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
-        return added
+        changed()
     }
 
     private fun values(entry: Entry) = ContentValues().apply {
